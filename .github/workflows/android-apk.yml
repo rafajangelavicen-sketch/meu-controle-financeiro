@@ -1,0 +1,35 @@
+name: Gerar APK Android
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**/*.zip'
+      - '.github/workflows/android-apk.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+      - name: Extrair projeto
+        run: |
+          mkdir projeto
+          unzip -q meu-controle-financeiro-github.zip -d projeto
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compilar APK
+        working-directory: projeto/meu-controle-financeiro/android
+        run: gradle assembleDebug
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Meu-Controle-Financeiro-APK
+          path: projeto/meu-controle-financeiro/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
